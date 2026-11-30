@@ -23,6 +23,9 @@ sources:
     posts:
       drone-simulation: { publishDate: 2025-11-30 }
 
+  - id: elliptic-wind
+    repo: tuomorphism/elliptic-wind
+
   - id: lidar-mesh
     repo: tuomorphism/mesh-lidar
 
