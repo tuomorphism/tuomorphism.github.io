@@ -1,5 +1,6 @@
 ---
-import { formatDate, postUrl, type Post, type Project } from '~/lib/content';
+/** The blog list: standalone posts, and one entry per series (see writingEntries). */
+import { formatDate, postUrl, seriesUrl, writingEntries, type Post, type Project } from '~/lib/content';
 
 interface Props {
   posts: Post[];
@@ -7,10 +8,39 @@ interface Props {
 }
 const { posts, projects } = Astro.props;
 const projectTitle = new Map(projects.map((p) => [p.id, p.data.title]));
+const entries = writingEntries(posts, projects);
 ---
 
 <ol class="divide-y divide-line">
-  {posts.map((post) => {
+  {entries.map((entry) => {
+    if (entry.kind === 'series') {
+      const { project, posts: parts, latest } = entry.series;
+      return (
+        <li class="group relative grid gap-x-8 gap-y-1 py-6 first:pt-0 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
+          <time datetime={entry.date.toISOString()} class="pt-1 text-sm text-subtle tabular-nums">
+            {formatDate(entry.date)}
+          </time>
+          <div>
+            <h3 class="text-lg font-semibold tracking-tight text-ink transition-colors group-hover:text-accent">
+              <a href={seriesUrl(project)}>
+                <span class="absolute inset-0" aria-hidden="true" />
+                {project.data.title}
+              </a>
+            </h3>
+            {project.data.summary && (
+              <p class="mt-1 line-clamp-2 font-serif text-excerpt text-muted">{project.data.summary}</p>
+            )}
+            <p class="mt-2 text-sm text-subtle">
+              Series · {parts.length} {parts.length === 1 ? 'part' : 'parts'} · Latest:{' '}
+              <a href={postUrl(latest)} class="link relative z-10">
+                {latest.data.title}
+              </a>
+            </p>
+          </div>
+        </li>
+      );
+    }
+    const { post } = entry;
     const { title, description, publishDate, draft, project } = post.data;
     return (
       <li class="group relative grid gap-x-8 gap-y-1 py-6 first:pt-0 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
@@ -36,4 +66,4 @@ const projectTitle = new Map(projects.map((p) => [p.id, p.data.title]));
     );
   })}
 </ol>
-{posts.length === 0 && <p class="text-muted">No posts yet.</p>}
+{entries.length === 0 && <p class="text-muted">No posts yet.</p>}

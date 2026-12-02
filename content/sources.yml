@@ -1,7 +1,7 @@
 # Repositories the exporter (exporter/) pulls projects and posts from.
 #
 # Each source becomes one project. In the source repo:
-#   project.yml       title, description, tier (1 = featured), date, links
+#   project.yml       title, description, tier (1 = featured), date, links, series (true: one blog entry + index page)
 #   assets/hero.*     cover image or video (mp4/webm/gif/png/jpg/webp)
 #   blog/**/*.ipynb   posts (also *.md); assets resolved relative to each file
 #

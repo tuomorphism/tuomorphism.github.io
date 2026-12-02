@@ -1,7 +1,7 @@
 ---
 /** Compact, typographic project list: date column, title, summary, links. Matches PostList. */
 import ProjectLink from './ProjectLink.astro';
-import { postUrl, type Post, type Project } from '~/lib/content';
+import { postUrl, seriesUrl, type Post, type Project } from '~/lib/content';
 
 interface Props {
   projects: Project[];
@@ -24,7 +24,14 @@ const postsOf = (id: string) => posts.filter((p) => p.data.project?.id === id);
         <div>
           <h3 class="text-lg font-semibold tracking-tight text-ink">{title}</h3>
           <p class="mt-1 text-ui text-muted">{summary}</p>
-          {related.length > 0 && (
+          {project.data.series && related.length > 0 && (
+            <p class="mt-2 text-sm text-muted">
+              <a class="link" href={seriesUrl(project)}>
+                Read the series ({related.length} {related.length === 1 ? 'part' : 'parts'})
+              </a>
+            </p>
+          )}
+          {!project.data.series && related.length > 0 && (
             <p class="mt-2 text-sm text-muted">
               Writing:{' '}
               {related.map((post, i) => (
