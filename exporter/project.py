@@ -39,6 +39,7 @@ def export_project(project_id: str, repo: str, repo_dir: Path, overrides: dict[s
         "title": meta.get("title") or project_id.replace("-", " ").capitalize(),
         "summary": meta.get("summary") or meta.get("description") or "",
         "featured": bool(meta.get("featured", meta.get("tier") == 1)),
+        "series": bool(meta.get("series", False)) or None,
         "date": to_date(meta.get("date")) or date.today(),
         "cover": MediaSink(f"projects/{project_id}").add_file(cover) if cover else None,
         "links": links,

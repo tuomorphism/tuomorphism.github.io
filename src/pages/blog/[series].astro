@@ -1,0 +1,63 @@
+---
+/** Index page of a series: the project's posts in reading order. */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import ProjectLink from '~/components/ProjectLink.astro';
+import { formatDate, getPosts, getProjects, getSeries, postUrl, type Series } from '~/lib/content';
+
+export async function getStaticPaths() {
+  const [projects, posts] = await Promise.all([getProjects(), getPosts()]);
+  return getSeries(projects, posts).map((series) => ({ params: { series: series.project.id }, props: { series } }));
+}
+
+interface Props {
+  series: Series;
+}
+const { project, posts } = Astro.props.series;
+const { title, summary, links } = project.data;
+---
+
+<BaseLayout title={title} description={summary}>
+  <div class="page-column">
+    <header class="border-b border-line pb-8">
+      <p class="eyebrow">Series · {posts.length} {posts.length === 1 ? 'part' : 'parts'}</p>
+      <h1 class="page-title mt-3">{title}</h1>
+      {summary && <p class="mt-4 font-serif text-xl leading-relaxed text-text">{summary}</p>}
+      {links.length > 0 && (
+        <div class="mt-6 flex flex-wrap gap-2">
+          {links.map((link) => (
+            <ProjectLink link={link} />
+          ))}
+        </div>
+      )}
+    </header>
+
+    <ol class="mt-8 divide-y divide-line">
+      {posts.map((post, i) => (
+        <li class="group relative grid gap-x-8 gap-y-1 py-6 first:pt-0 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
+          <span class="pt-1 text-sm text-subtle tabular-nums">
+            <span class="font-medium text-muted">Part {i + 1}</span>
+            <br class="hidden sm:inline" />
+            <span class="sm:hidden"> · </span>
+            <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
+          </span>
+          <div>
+            <h2 class="text-lg font-semibold tracking-tight text-ink transition-colors group-hover:text-accent">
+              <a href={postUrl(post)}>
+                <span class="absolute inset-0" aria-hidden="true" />
+                {post.data.title}
+              </a>
+            </h2>
+            {post.data.description && (
+              <p class="mt-1 line-clamp-2 font-serif text-excerpt text-muted">{post.data.description}</p>
+            )}
+            {post.data.draft && (
+              <p class="mt-2 text-sm">
+                <span class="rounded bg-amber-100 px-1.5 text-amber-800">draft</span>
+              </p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</BaseLayout>

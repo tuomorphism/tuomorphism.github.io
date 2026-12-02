@@ -21,12 +21,16 @@ src/
 
 ## Data model
 
-- **Project**: `title`, `summary`, `date`, `featured`, `cover` (image/video URL), `links` (`label`, `url`, `kind` inferred from the URL), `tags`.
+- **Project**: `title`, `summary`, `date`, `featured`, `series`, `cover` (image/video URL), `links` (`label`, `url`, `kind` inferred from the URL), `tags`.
 - **Post**: `title`, `description`, `publishDate`, `updatedDate`, `draft`, `project` (reference), `order`, `tags`, `source`.
 
 Hand-written and generated entries share one schema. A post's `project` + `order` define a series: the project card lists
 its posts, and posts link prev/next within the series. Post URLs are `/blog/<id>`; generated posts get
 `<project>/<post>`.
+
+A project with `series: true` is shown as one entry in the blog list (dated by its latest part, linking to it),
+gets an index page at `/blog/<project>` listing the parts in order, and its posts show "Part N of M". The RSS feed
+still lists every part.
 
 ## Design
 
@@ -48,7 +52,8 @@ All tokens live in `src/styles/global.css` (`@theme`) and are used through Tailw
 
 A source repo can contain:
 
-- `project.yml`: `title`, `description`, `tier` (1 = featured), `date`, `links`, optional `image` (cover path)
+- `project.yml`: `title`, `description`, `tier` (1 = featured), `date`, `links`, optional `image` (cover path),
+  optional `series: true` (group the posts as one series)
 - `assets/hero.{mp4,webm,gif,png,jpg,webp}`: cover
 - `blog/**/*.ipynb` / `blog/**/*.md`: posts, ordered by path. The first `# Heading` becomes the title, the first
   paragraph the description. Notebook metadata or Markdown frontmatter can set `title`, `description`, `publishDate`,

@@ -62,6 +62,8 @@ const projects = defineCollection({
     summary: z.string(),
     /** Featured projects are shown first, with their cover media. */
     featured: z.boolean().default(false),
+    /** The project's posts are one series: listed as a single entry, with an index page at /blog/<id>. */
+    series: z.boolean().default(false),
     /** Date the project was last meaningfully worked on; used for ordering. */
     date: z.coerce.date(),
     /** Image or video URL (videos are detected by extension). */

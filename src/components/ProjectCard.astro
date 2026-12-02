@@ -3,7 +3,7 @@
 import { Icon } from 'astro-icon/components';
 import Media from './Media.astro';
 import ProjectLink from './ProjectLink.astro';
-import { postUrl, type Post, type Project } from '~/lib/content';
+import { postUrl, seriesUrl, type Post, type Project } from '~/lib/content';
 
 interface Props {
   project: Project;
@@ -11,7 +11,13 @@ interface Props {
   posts: Post[];
 }
 const { project, posts } = Astro.props;
-const { title, summary, date, cover, links } = project.data;
+const { title, summary, date, cover, links, series } = project.data;
+/** A series links to its index page instead of listing every part. */
+const entries = series
+  ? posts.length > 0
+    ? [{ href: seriesUrl(project), label: `Read the series (${posts.length} ${posts.length === 1 ? 'part' : 'parts'})` }]
+    : []
+  : posts.map((post) => ({ href: postUrl(post), label: post.data.title }));
 ---
 
 <article
@@ -31,16 +37,16 @@ const { title, summary, date, cover, links } = project.data;
       <p class="mt-2 text-ui text-muted">{summary}</p>
     </header>
 
-    {posts.length > 0 && (
+    {entries.length > 0 && (
       <ul class="space-y-1">
-        {posts.map((post) => (
+        {entries.map((entry) => (
           <li>
-            <a href={postUrl(post)} class="group flex items-start gap-2 text-ui font-medium text-ink">
+            <a href={entry.href} class="group flex items-start gap-2 text-ui font-medium text-ink">
               <Icon
                 name="lucide:arrow-right"
                 class="mt-[0.3rem] size-3.5 shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
               />
-              <span class="group-hover:text-accent">{post.data.title}</span>
+              <span class="group-hover:text-accent">{entry.label}</span>
             </a>
           </li>
         ))}
