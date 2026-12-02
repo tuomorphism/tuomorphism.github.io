@@ -89,7 +89,10 @@ def export_post(
         body = rewrite_local_urls(body, post.path.parent, repo_dir, sink)
 
     meta = {**meta, **overrides}
-    h1, body = _take_title(body)
+    # With an explicit title the first H1 is an ordinary section heading ("# Introduction"), so keep it.
+    h1, rest = _take_title(body)
+    if not meta.get("title"):
+        body = rest
     first_commit, last_commit = first_and_last_commit(repo_dir, post.path)
 
     publish = to_date(meta.get("publishDate")) or first_commit or date.today()

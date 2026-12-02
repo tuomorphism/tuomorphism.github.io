@@ -10,6 +10,7 @@ import rehypeKatex from 'rehype-katex';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 
 import { remarkReadingTime } from './src/lib/remark-reading-time';
+import { remarkDemoteHeadings } from './src/lib/remark-demote-headings';
 import { pagesDirIndex } from './src/lib/pages-dir-index';
 
 export default defineConfig({
@@ -23,7 +24,7 @@ export default defineConfig({
 
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkMath, remarkReadingTime],
+      remarkPlugins: [remarkMath, remarkDemoteHeadings, remarkReadingTime],
       rehypePlugins: [
         // Notebook exports contain raw HTML (outputs, videos); parse it into the tree.
         rehypeRaw,

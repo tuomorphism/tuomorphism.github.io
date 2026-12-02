@@ -38,3 +38,6 @@ sources:
 
   - id: visual-odometry-uav
     repo: tuomorphism/autonomous-drone-nav
+
+  - id: advent-algebraic-geometry
+    repo: tuomorphism/advent-algebraic-geom
